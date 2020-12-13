@@ -1,3 +1,4 @@
 # Welcome to the madgraph4gpu wiki!
 
-[Pubs](Publications)
+[Documentation](Documentation)
+[Publications](Publications)
