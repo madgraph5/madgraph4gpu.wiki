@@ -37,7 +37,7 @@ One can use `nvidia-smi` to test if the GPU is usable inside the container:
 ## Set up the container image
 Over nvidia's cuda-capable centos8 container, we have to put a layer with a few additions.
 The github runner doesn't want to run as `root`, so we create a user in the container called "CI".
-```
+```bash
 cat > containerManifest <<EOF
 FROM nvidia/cuda:11.1-devel-centos8
 LABEL maintaner="Stephan"
