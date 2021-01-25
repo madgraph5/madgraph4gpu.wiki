@@ -8,8 +8,9 @@ To set up a GPU-capable container that can run github jobs, the nvidia container
   sudo mv nvidia-container-runtime.repo /etc/yum-puppet.repos.d/
   sudo yum install nvidia-container-runtime
 ```
+
 A few customisations are needed:
-- Now patch /etc/nvidia-container-runtime/config.toml with
+- Patch /etc/nvidia-container-runtime/config.toml with
 ```
   [nvidia-container-cli]
   no-cgroups = true
