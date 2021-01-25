@@ -31,7 +31,7 @@ One can use `nvidia-smi` to test if the GPU is usable inside the container:
 ```bash
   podman pull nvidia/cuda:11.1-devel-centos8
   # Test that container starts up
-  podman run --rm --security-opt=label=disable nvidia/cuda:11.1-devel-centos8 nvidia-smi || exit 1
+  podman run --rm --security-opt=label=disable nvidia/cuda:11.1-devel-centos8 nvidia-smi
 ```
 
 ## Set up the container image
