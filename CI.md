@@ -1,3 +1,27 @@
+# Checking on the container
+On `itscrd04`,
+```bash
+$ sudo su CI
+$ podman container list
+CONTAINER ID  IMAGE                           COMMAND          CREATED       STATUS            PORTS   NAMES
+3bb86d52953f  localhost/github_runner:latest  ./entrypoint.sh  5 months ago  Up 6 minutes ago          githubCI_container
+```
+
+## Start a shell in the container to e.g. debug
+As user `CI` (see above):
+```bash
+podman exec -ti githubCI_container /bin/bash
+```
+- `-t` Terminal
+- `-i` Interactive
+Now navigate to `_work` where you will find the directories left from the last CI run.
+
+## Restart a container
+As user `CI` (see above):
+```bash
+podman restart githubCI_container
+```
+
 # How to create a GPU-capable Github Runner on Centos8
 
 ## Install podman etc
