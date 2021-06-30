@@ -1,3 +1,5 @@
+Some information on the GPU-capable CI runner for github.
+
 # Checking on the container
 On `itscrd04`,
 ```bash
