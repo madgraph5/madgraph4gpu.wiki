@@ -14,6 +14,7 @@ podman exec -ti githubCI_container /bin/bash
 ```
 - `-t` Terminal
 - `-i` Interactive
+
 Now navigate to `_work` where you will find the directories left from the last CI run.
 
 ## Restart a container
