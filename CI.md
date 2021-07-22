@@ -1,12 +1,25 @@
 Some information on the GPU-capable CI runner for github.
 
 # Checking on the container
+
+## List running containers
 On `itscrd04`,
 ```bash
 $ sudo su CI
-$ podman container list
+$ podman container list <-a>
 CONTAINER ID  IMAGE                           COMMAND          CREATED       STATUS            PORTS   NAMES
 3bb86d52953f  localhost/github_runner:latest  ./entrypoint.sh  5 months ago  Up 6 minutes ago          githubCI_container
+```
+
+## Restart a container
+After kernel updates, the nvidia drivers might have to be reloaded. The containers need to be restarted after that.
+```bash
+$ rmmod nvidia_drm nvidia_modeset nvidia
+$ modprobe nvidia
+$ sudo su CI
+$ podman container list 
+< find container name or ID >
+$ podman restart <container name or ID>
 ```
 
 ## Start a shell in the container to e.g. debug
