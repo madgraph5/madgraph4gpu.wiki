@@ -16,7 +16,7 @@ After kernel updates, the nvidia drivers might have to be reloaded. The containe
 ```bash
 $ rmmod nvidia_drm nvidia_modeset nvidia
 $ modprobe nvidia
-$ sudo su CI
+$ su CI
 $ podman container list 
 < find container name or ID >
 $ podman restart <container name or ID>
