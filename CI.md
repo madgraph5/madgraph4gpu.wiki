@@ -25,7 +25,7 @@ $ podman restart <container name or ID>
 ## Start a shell in the container to e.g. debug
 As user `CI` (see above):
 ```bash
-podman exec -ti githubCI_container /bin/bash
+podman exec -ti <container ID, e.g. githubCI_container> /bin/bash
 ```
 - `-t` Terminal
 - `-i` Interactive
