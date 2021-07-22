@@ -32,11 +32,6 @@ podman exec -ti <container ID, e.g. githubCI_container> /bin/bash
 
 Now navigate to `_work` where you will find the directories left from the last CI run.
 
-## Restart a container
-As user `CI` (see above):
-```bash
-podman restart githubCI_container
-```
 
 # How to create a GPU-capable Github Runner on Centos8
 
