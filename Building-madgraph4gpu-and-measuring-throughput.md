@@ -1,6 +1,6 @@
 # Building madgraph4gpu and measuring throughput
 
-This page describes how to build the madraph4gpu code and measure its throughput. It is meant to address issue #249.
+This page describes how to build the madraph4gpu code and measure its throughput. It is meant to address issue [#249](https://github.com/madgraph5/madgraph4gpu/issues/249).
 
 For the moment, this is a single page focusing on the latest implementation for CUDA and vectorized C++, which is only available for the eemumu process (epoch1/cuda/eemumu). Eventually, other implementations including later CUDA/C++ versions (epochX/cudacpp) and alternative Kokkos, Alpaka and Sycl implementations will also be described.
 
