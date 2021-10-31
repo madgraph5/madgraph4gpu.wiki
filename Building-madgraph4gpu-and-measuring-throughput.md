@@ -14,7 +14,7 @@ For the very impatient: jump to the section explaining how to use the [throughpu
 
 ## Download the code
 
-In a chosen directory (here `/data/valassi`) and using your preferred authentication mechanism (here `https`) download the latest master
+In a chosen directory (here: /data/valassi) and using your preferred authentication mechanism (here: https) download the latest master
 ```
   cd /data/valassi
   git clone https://github.com/madgraph5/madgraph4gpu.git
@@ -174,26 +174,36 @@ The relevant lines describing the throughput of the matrix element calculation a
 ## Putting it all together - an example:
 <a name=example></a>
 
-Build the code using USEBUILDDIR=1 in the baseline configuration based on gcc9 and cuda 11.4, using the default AVX=avx2, FPTYPE=d and HELINL=0. Then run the C++ and the CUDA application.
+Build the code using USEBUILDDIR=1 in the baseline configuration based on gcc9 and cuda 11.4, using the default AVX=512y, FPTYPE=d and HELINL=0. Then run the C++ and the CUDA application.
 ```
   export MADGRAPH4GPU_HOME=/data/valassi/madgraph4gpu
 
-  . /cvmfs/sft.cern.ch/lcg/releases/gcc/9.2.0/x86_64-centos7/setup.sh
-  export PATH=/cvmfs/sft.cern.ch/lcg/releases/ccache/4.3-ed8d3/x86_64-centos7-gcc8-opt/bin:$PATH
-  export PATH=/usr/local/cuda/bin:${PATH}
+  # Set up gcc10.2
+  . /cvmfs/sft.cern.ch/lcg/releases/gcc/10.2.0-c44b3/x86_64-centos7/setup.sh
 
+  # Set up cuda11.1
+  export PATH=/usr/local/cuda-11.1/bin:${PATH}
+
+  # Optionally set up ccache
+  export PATH=/cvmfs/sft.cern.ch/lcg/releases/ccache/4.3-ed8d3/x86_64-centos7-gcc8-opt/bin:$PATH
   export USECCACHE=1
   export CCACHE_DIR=$MADGRAPH4GPU_HOME/CCACHE_DIR
 
+  # Use separate build directories for different floating point precision and SIMD choices
   export USEBUILDDIR=1
 
+  # Make a clean build of the ggttgg code
   cd $MADGRAPH4GPU_HOME
-  cd epoch1/cuda/ee_mumu/SubProcesses/P1_Sigma_sm_epem_mupmum
+  cd epochX/cudacpp/gg_ttgg/SubProcesses/P1_Sigma_sm_gg_ttxgg
   make cleanall
-  make AVX=avx2 FPTYPE=d HELINL=0
+  make AVX=512y FPTYPE=d HELINL=0
 
-  ./build.avx2_d_inl0/check.exe -p 2048 256 12
-  ./build.avx2_d_inl0/gcheck.exe -p 2048 256 12
+  # Run the GPU application in the optimal CUDA configuration
+  ./build.512y_d_inl0/gcheck.exe -p 2048 256 1
+
+  # Run the CPU application in the optimal C++ configuration (and cross check the results with the GPU application)
+  ./build.512y_d_inl0/check.exe -p 64 256 1
+  ./build.512y_d_inl0/gcheck.exe -p 64 256 1
 ```
 
 ## Using the custom throughput12.sh script
