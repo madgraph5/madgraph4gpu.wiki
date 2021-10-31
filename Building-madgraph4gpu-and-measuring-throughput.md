@@ -10,7 +10,7 @@ Eventually, other implementations alternative to CUDA/C++, based on Kokkos, Alpa
 
 For the impatient: jump to the [example](#example) which puts it all together.
 
-For the very impatient: jump to the section explaining how to use the [throughput12.sh](throughput12.sh) script to get detailed performance comparisons.
+For the very impatient: jump to the section explaining how to use the [throughputX.sh](throughputX.sh) script to get detailed performance comparisons.
 
 ## Download the code
 
@@ -100,7 +100,12 @@ The line above sets up all relevant runtime libraries and also sets the CXX envi
 
 To enable CUDA builds, you must set CUDA_HOME, or alternatively have nvcc in your PATH. For instance:
 ```
-   export PATH=/usr/local/cuda/bin:${PATH}
+  export PATH=/usr/local/cuda-11.1/bin:${PATH}
+```
+Or (better):
+```
+  export CUDA_HOME=/usr/local/cuda-11.1
+  export PATH=${CUDA_HOME}/bin:${PATH}
 ```
 
 Note that a CUDA runtime library (the CURAND random number library) is used not only in the GPU/CUDA application, but also in the CPU/C++ application (in the former case, the device version is used and random numbers are generated on the GPU, while in the latter case the host version is used and random numbers are generated on the CPU). This is meant to ensure that the same physics results (average matrix elements) are obtained in both cases, as the same random number seed is always used.
@@ -133,7 +138,7 @@ The following make variables (which can be set also via environment variables) c
   - AVX=sse4: enable C++ vectorization with SSE4.2 (128 bit registers, i.e. 2 doubles or 4 floats per vector)
   - AVX=avx2: enable C++ vectorization with AVX2 (256 bit registers, i.e. 4 doubles or 8 floats per vector)
   - AVX=512y (default): enable C++ vectorization with AVX512, limited to 256 bit ymm vector instructions (i.e. 4 doubles or 8 floats per vector)
-  - AVX=512y: enable C++ vectorization with AVX512, including 512 bit zmm vector instructions (i.e. 8 doubles or 16 floats per vector)
+  - AVX=512z: enable C++ vectorization with AVX512, including 512 bit zmm vector instructions (i.e. 8 doubles or 16 floats per vector)
 - FPTYPE=[d|f]
   - FPTYPE=d (default): use double precision floating-point variables (double)
   - FPTYPE=f: use single precision floating-point variables (float)
@@ -182,7 +187,8 @@ Build the code using USEBUILDDIR=1 in the baseline configuration based on gcc9 a
   . /cvmfs/sft.cern.ch/lcg/releases/gcc/10.2.0-c44b3/x86_64-centos7/setup.sh
 
   # Set up cuda11.1
-  export PATH=/usr/local/cuda-11.1/bin:${PATH}
+  export CUDA_HOME=/usr/local/cuda-11.1
+  export PATH=${CUDA_HOME}/bin:${PATH}
 
   # Optionally set up ccache
   export PATH=/cvmfs/sft.cern.ch/lcg/releases/ccache/4.3-ed8d3/x86_64-centos7-gcc8-opt/bin:$PATH
@@ -206,110 +212,133 @@ Build the code using USEBUILDDIR=1 in the baseline configuration based on gcc9 a
   ./build.512y_d_inl0/gcheck.exe -p 64 256 1
 ```
 
-## Using the custom throughput12.sh script
-<a name=throughput12.sh></a>
+## Using the custom throughputX.sh script
+<a name=throughputX.sh></a>
 
-For more detailed comparisons of performances in different vectorization scenarios, you may use the `throughput12.sh` script. This builds the code in all relevant configurations, then runs the application selecting only some relevant lines of output, and adding additional information from perf and an objdump-based script.
+For more detailed comparisons of performances in different vectorization scenarios, you may use the `throughputX.sh` script. This builds the code in all relevant configurations, then runs the application selecting only some relevant lines of output, and adding additional information from perf and an objdump-based script.
 
 You only need to set the runtime environment to the compilers and tools, prior to running this script. The script internally sets USEBUILDDIR=1 and uses the appropriate AVX, FPTYPE and HELINL settings.
 
-To compare the five AVX scenarios, for the default FPTYPE=d and HELINL=0 settings, just type
+The script is in the top-level epochX/cudacpp/tput directory because it can be used for all physics processes(by selecting one or more or `-eemumu`, `-ggttgg` or `-ggtt`), and even for their auto versions (by selecting `-auto` or `-autoonly`).
+
+To compare the five AVX scenarios for manual ggttgg, for the default FPTYPE=d and HELINL=0 settings, just type
 ```
-  ./throughput12.sh -avxall
+  ./throughputX.sh -avxall -ggttgg
 ```
 
-To compare the five AVX scenarios, using both FPTYPE=d and FPTYPE=f, and using both HELINL=0 and HELINL=1, just type
+To compare the five AVX scenarios for manual ggttg, using both FPTYPE=d and FPTYPE=f, and using both HELINL=0 and HELINL=1, just type
 ```
-  ./throughput12.sh -avxall -flt -inl
+  ./throughputX.sh -avxall -flt -inl
 ```
+
+To make a clean build, just add the `-makeclean` option to the command.
 
 For instance, this is a typical output:
 ```
   export MADGRAPH4GPU_HOME=/data/valassi/madgraph4gpu
 
-  . /cvmfs/sft.cern.ch/lcg/releases/gcc/9.2.0/x86_64-centos7/setup.sh
+  . /cvmfs/sft.cern.ch/lcg/releases/gcc/10.2.0-c44b3/x86_64-centos7/setup.sh
+  export CUDA_HOME=/usr/local/cuda-11.1
+  export PATH=${CUDA_HOME}/bin:${PATH}
   export PATH=/cvmfs/sft.cern.ch/lcg/releases/ccache/4.3-ed8d3/x86_64-centos7-gcc8-opt/bin:$PATH
-  export PATH=/usr/local/cuda/bin:${PATH}
   export USECCACHE=1
   export CCACHE_DIR=$MADGRAPH4GPU_HOME/CCACHE_DIR
 
   cd $MADGRAPH4GPU_HOME
-  cd epoch1/cuda/ee_mumu/SubProcesses/P1_Sigma_sm_epem_mupmum
-  make cleanall
-  ./throughput12.sh -avxall
+  cd epochX/cudacpp
+  ./tput/throughputX.sh -ggttgg -makeclean -avxall
+
+DATE: 2021-10-31_11:03:31
 
 On itscrd70.cern.ch [CPU: Intel(R) Xeon(R) Silver 4216 CPU] [GPU: 1x Tesla V100S-PCIE-32GB]:
 =========================================================================
-Process                     = EPOCH1_EEMUMU_CUDA [nvcc 11.4.120 (gcc 9.2.0)] [inlineHel=0]
+runExe /data/valassi/madgraph4gpu/epochX/cudacpp/gg_ttgg/SubProcesses/P1_Sigma_sm_gg_ttxgg/build.none_d_inl0/gcheck.exe -p 64 256 1 OMP=
+Process                     = SIGMA_SM_GG_TTXGG_CUDA [nvcc 11.1.105 (gcc 10.2.0)] [inlineHel=0]
 FP precision                = DOUBLE (NaN/abnormal=0, zero=0)
-EvtsPerSec[MatrixElems] (3) = ( 7.204611e+08                 )  sec^-1
-EvtsPerSec[MECalcOnly] (3a) = ( 1.339841e+09                 )  sec^-1
-MeanMatrixElemValue         = ( 1.371706e-02 +- 3.270315e-06 )  GeV^0
-TOTAL       :     0.859595 sec
-       709,240,622      cycles:u                  #    0.651 GHz                    
-     1,758,148,505      instructions:u            #    2.48  insn per cycle         
-       1.151621107 seconds time elapsed
-==PROF== Profiling "sigmaKin": launch__registers_per_thread 122
+EvtsPerSec[MatrixElems] (3) = ( 4.331189e+05                 )  sec^-1
+EvtsPerSec[MECalcOnly] (3a) = ( 4.334234e+05                 )  sec^-1
+MeanMatrixElemValue         = ( 4.063123e+00 +- 2.368970e+00 )  GeV^-4
+TOTAL       :     0.599367 sec
+       193,835,905      cycles:u                  #    0.236 GHz                    
+       286,061,820      instructions:u            #    1.48  insn per cycle         
+       0.886496479 seconds time elapsed
+==PROF== Profiling "sigmaKin": launch__registers_per_thread 255
 ==PROF== Profiling "sigmaKin": sm__sass_average_branch_targets_threads_uniform.pct 100%
+.........................................................................
+runExe /data/valassi/madgraph4gpu/epochX/cudacpp/gg_ttgg/SubProcesses/P1_Sigma_sm_gg_ttxgg/build.none_d_inl0/gcheck.exe -p 2048 256 1 OMP=
+Process                     = SIGMA_SM_GG_TTXGG_CUDA [nvcc 11.1.105 (gcc 10.2.0)] [inlineHel=0]
+FP precision                = DOUBLE (NaN/abnormal=0, zero=0)
+EvtsPerSec[MatrixElems] (3) = ( 4.967187e+05                 )  sec^-1
+EvtsPerSec[MECalcOnly] (3a) = ( 4.968849e+05                 )  sec^-1
+MeanMatrixElemValue         = ( 6.665112e+00 +- 5.002651e+00 )  GeV^-4
+TOTAL       :     2.713913 sec
+     2,103,817,275      cycles:u                  #    0.711 GHz                    
+     4,400,438,944      instructions:u            #    2.09  insn per cycle         
+       3.017892050 seconds time elapsed
 =========================================================================
-Process                     = EPOCH1_EEMUMU_CPP [gcc 9.2.0] [inlineHel=0]
+runExe /data/valassi/madgraph4gpu/epochX/cudacpp/gg_ttgg/SubProcesses/P1_Sigma_sm_gg_ttxgg/build.none_d_inl0/check.exe -p 64 256 1 OMP=
+Process                     = SIGMA_SM_GG_TTXGG_CPP [gcc 10.2.0] [inlineHel=0]
 FP precision                = DOUBLE (NaN/abnormal=0, zero=0)
 Internal loops fptype_sv    = SCALAR ('none': ~vector[1], no SIMD)
-OMP threads / `nproc --all` = 1 / 4
-EvtsPerSec[MECalcOnly] (3a) = ( 1.318664e+06                 )  sec^-1
-MeanMatrixElemValue         = ( 1.371706e-02 +- 3.270315e-06 )  GeV^0
-TOTAL       :     7.180935 sec
-    18,923,038,185      cycles:u                  #    2.630 GHz                    
-    48,576,130,976      instructions:u            #    2.57  insn per cycle         
-       7.198373449 seconds time elapsed
-=Symbols in CPPProcess.o= (~sse4:  614) (avx2:    0) (512y:    0) (512z:    0)
+EvtsPerSec[MatrixElems] (3) = ( 1.834610e+03                 )  sec^-1
+EvtsPerSec[MECalcOnly] (3a) = ( 1.834610e+03                 )  sec^-1
+MeanMatrixElemValue         = ( 4.063123e+00 +- 2.368970e+00 )  GeV^-4
+TOTAL       :     8.959483 sec
+    23,916,730,877      cycles:u                  #    2.668 GHz                    
+    74,429,930,429      instructions:u            #    3.11  insn per cycle         
+       8.966037747 seconds time elapsed
+=Symbols in CPPProcess.o= (~sse4: 1470) (avx2:    0) (512y:    0) (512z:    0)
 -------------------------------------------------------------------------
-Process                     = EPOCH1_EEMUMU_CPP [gcc 9.2.0] [inlineHel=0]
+runExe /data/valassi/madgraph4gpu/epochX/cudacpp/gg_ttgg/SubProcesses/P1_Sigma_sm_gg_ttxgg/build.sse4_d_inl0/check.exe -p 64 256 1 OMP=
+Process                     = SIGMA_SM_GG_TTXGG_CPP [gcc 10.2.0] [inlineHel=0]
 FP precision                = DOUBLE (NaN/abnormal=0, zero=0)
 Internal loops fptype_sv    = VECTOR[2] ('sse4': SSE4.2, 128bit) [cxtype_ref=YES]
-OMP threads / `nproc --all` = 1 / 4
-EvtsPerSec[MECalcOnly] (3a) = ( 2.547401e+06                 )  sec^-1
-MeanMatrixElemValue         = ( 1.371706e-02 +- 3.270315e-06 )  GeV^0
-TOTAL       :     4.874589 sec
-    12,769,980,796      cycles:u                  #    2.613 GHz                    
-    29,943,791,884      instructions:u            #    2.34  insn per cycle         
-       4.891651807 seconds time elapsed
-=Symbols in CPPProcess.o= (~sse4: 3274) (avx2:    0) (512y:    0) (512z:    0)
+EvtsPerSec[MatrixElems] (3) = ( 3.362536e+03                 )  sec^-1
+EvtsPerSec[MECalcOnly] (3a) = ( 3.362536e+03                 )  sec^-1
+MeanMatrixElemValue         = ( 4.063123e+00 +- 2.368970e+00 )  GeV^-4
+TOTAL       :     4.897404 sec
+    13,070,735,721      cycles:u                  #    2.667 GHz                    
+    39,630,609,437      instructions:u            #    3.03  insn per cycle         
+       4.904254608 seconds time elapsed
+=Symbols in CPPProcess.o= (~sse4: 9242) (avx2:    0) (512y:    0) (512z:    0)
 -------------------------------------------------------------------------
-Process                     = EPOCH1_EEMUMU_CPP [gcc 9.2.0] [inlineHel=0]
+runExe /data/valassi/madgraph4gpu/epochX/cudacpp/gg_ttgg/SubProcesses/P1_Sigma_sm_gg_ttxgg/build.avx2_d_inl0/check.exe -p 64 256 1 OMP=
+Process                     = SIGMA_SM_GG_TTXGG_CPP [gcc 10.2.0] [inlineHel=0]
 FP precision                = DOUBLE (NaN/abnormal=0, zero=0)
 Internal loops fptype_sv    = VECTOR[4] ('avx2': AVX2, 256bit) [cxtype_ref=YES]
-OMP threads / `nproc --all` = 1 / 4
-EvtsPerSec[MECalcOnly] (3a) = ( 4.564820e+06                 )  sec^-1
-MeanMatrixElemValue         = ( 1.371706e-02 +- 3.270315e-06 )  GeV^0
-TOTAL       :     3.725796 sec
-     9,149,489,724      cycles:u                  #    2.447 GHz                    
-    16,568,031,235      instructions:u            #    1.81  insn per cycle         
-       3.742837080 seconds time elapsed
-=Symbols in CPPProcess.o= (~sse4:    0) (avx2: 2746) (512y:    0) (512z:    0)
+EvtsPerSec[MatrixElems] (3) = ( 6.872697e+03                 )  sec^-1
+EvtsPerSec[MECalcOnly] (3a) = ( 6.872697e+03                 )  sec^-1
+MeanMatrixElemValue         = ( 4.063123e+00 +- 2.368970e+00 )  GeV^-4
+TOTAL       :     2.405306 sec
+     5,459,154,319      cycles:u                  #    2.266 GHz                    
+    13,651,534,406      instructions:u            #    2.50  insn per cycle         
+       2.411863815 seconds time elapsed
+=Symbols in CPPProcess.o= (~sse4:    0) (avx2: 7704) (512y:    0) (512z:    0)
 -------------------------------------------------------------------------
-Process                     = EPOCH1_EEMUMU_CPP [gcc 9.2.0] [inlineHel=0]
+runExe /data/valassi/madgraph4gpu/epochX/cudacpp/gg_ttgg/SubProcesses/P1_Sigma_sm_gg_ttxgg/build.512y_d_inl0/check.exe -p 64 256 1 OMP=
+Process                     = SIGMA_SM_GG_TTXGG_CPP [gcc 10.2.0] [inlineHel=0]
 FP precision                = DOUBLE (NaN/abnormal=0, zero=0)
 Internal loops fptype_sv    = VECTOR[4] ('512y': AVX512, 256bit) [cxtype_ref=YES]
-OMP threads / `nproc --all` = 1 / 4
-EvtsPerSec[MECalcOnly] (3a) = ( 4.941441e+06                 )  sec^-1
-MeanMatrixElemValue         = ( 1.371706e-02 +- 3.270315e-06 )  GeV^0
-TOTAL       :     3.636535 sec
-     8,971,524,906      cycles:u                  #    2.458 GHz                    
-    16,505,115,717      instructions:u            #    1.84  insn per cycle         
-       3.653904248 seconds time elapsed
-=Symbols in CPPProcess.o= (~sse4:    0) (avx2: 2572) (512y:   95) (512z:    0)
+EvtsPerSec[MatrixElems] (3) = ( 7.678023e+03                 )  sec^-1
+EvtsPerSec[MECalcOnly] (3a) = ( 7.678023e+03                 )  sec^-1
+MeanMatrixElemValue         = ( 4.063123e+00 +- 2.368970e+00 )  GeV^-4
+TOTAL       :     2.155357 sec
+     4,888,594,497      cycles:u                  #    2.264 GHz                    
+    12,417,337,692      instructions:u            #    2.54  insn per cycle         
+       2.161830878 seconds time elapsed
+=Symbols in CPPProcess.o= (~sse4:    0) (avx2: 7358) (512y:   61) (512z:    0)
 -------------------------------------------------------------------------
-Process                     = EPOCH1_EEMUMU_CPP [gcc 9.2.0] [inlineHel=0]
+runExe /data/valassi/madgraph4gpu/epochX/cudacpp/gg_ttgg/SubProcesses/P1_Sigma_sm_gg_ttxgg/build.512z_d_inl0/check.exe -p 64 256 1 OMP=
+Process                     = SIGMA_SM_GG_TTXGG_CPP [gcc 10.2.0] [inlineHel=0]
 FP precision                = DOUBLE (NaN/abnormal=0, zero=0)
 Internal loops fptype_sv    = VECTOR[8] ('512z': AVX512, 512bit) [cxtype_ref=YES]
-OMP threads / `nproc --all` = 1 / 4
-EvtsPerSec[MECalcOnly] (3a) = ( 3.591695e+06                 )  sec^-1
-MeanMatrixElemValue         = ( 1.371706e-02 +- 3.270315e-06 )  GeV^0
-TOTAL       :     4.112475 sec
-     8,818,863,751      cycles:u                  #    2.137 GHz                    
-    13,367,219,072      instructions:u            #    1.52  insn per cycle         
-       4.129526285 seconds time elapsed
-=Symbols in CPPProcess.o= (~sse4:    0) (avx2: 1127) (512y:  205) (512z: 2045)
+EvtsPerSec[MatrixElems] (3) = ( 6.521298e+03                 )  sec^-1
+EvtsPerSec[MECalcOnly] (3a) = ( 6.521298e+03                 )  sec^-1
+MeanMatrixElemValue         = ( 4.063123e+00 +- 2.368970e+00 )  GeV^-4
+TOTAL       :     2.535186 sec
+     3,999,026,966      cycles:u                  #    1.574 GHz                    
+     6,319,967,910      instructions:u            #    1.58  insn per cycle         
+       2.543318054 seconds time elapsed
+=Symbols in CPPProcess.o= (~sse4:    0) (avx2: 1836) (512y:   74) (512z: 6010)
 =========================================================================
 ```
