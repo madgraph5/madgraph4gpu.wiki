@@ -342,3 +342,19 @@ TOTAL       :     2.535186 sec
 =Symbols in CPPProcess.o= (~sse4:    0) (avx2: 1836) (512y:   74) (512z: 6010)
 =========================================================================
 ```
+
+If you want to save these logfiles, you may also use the teeThroughputX.sh script. This runs the `-avxall` version of the performance tests, and in addition it runs some functional tests. It dumps the results to stdout and copies them to a logfile below the tput directory. For instance:
+```
+  export MADGRAPH4GPU_HOME=/data/valassi/madgraph4gpu
+
+  . /cvmfs/sft.cern.ch/lcg/releases/gcc/10.2.0-c44b3/x86_64-centos7/setup.sh
+  export CUDA_HOME=/usr/local/cuda-11.1
+  export PATH=${CUDA_HOME}/bin:${PATH}
+  export PATH=/cvmfs/sft.cern.ch/lcg/releases/ccache/4.3-ed8d3/x86_64-centos7-gcc8-opt/bin:$PATH
+  export USECCACHE=1
+  export CCACHE_DIR=$MADGRAPH4GPU_HOME/CCACHE_DIR
+
+  cd $MADGRAPH4GPU_HOME
+  cd epochX/cudacpp
+  ./tput/teeThroughputX.sh -ggttgg -makeclean 
+```
