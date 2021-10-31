@@ -40,18 +40,18 @@ Our developments in the madgraph4gpu project are based on an iterative process, 
 
 Previous versions of our code (namely in epoch1 and epoch2) were based on a one-off code generation, followed by many additions to the existing CUDA/C++. A new epoch was started when the features and fixes were back-ported to the Python code generator, maintained in a repository external to the project.
 
-The new epochX developments follow a different approach, where the Python code generator is also included in the madgraph4gpu repository, and any new fixes and features in CUDA/C++ may be back-ported immediately to the code generator. For the two main physics processes we currently use for development (eemumu and ggttgg), both the manually developed and the auto-generated code are included in the repository. The iterative development process is the following: start from an auto-generated code and from an identical copy in the manually developed directory; add fixes and features to the latter; backport them to the code generator, regenerate the auto-generated directory; modify the code generator until the auto and manual directories are identical again; iterate by adding new fixes and features to the manual directory. More details are available in issue #244, which described how the current epochX structure was achieved from the previous epoch1 and epoch2.
+The new epochX developments follow a different approach, where the Python code generator is also included in the madgraph4gpu repository, and any new fixes and features in CUDA/C++ may be back-ported immediately to the code generator. For the two main physics processes we currently use for development (eemumu and ggttgg), both the manually developed and the auto-generated code are included in the repository. The iterative development process is the following: start from an auto-generated code and from an identical copy in the manually developed directory; add fixes and features to the latter; backport them to the code generator, regenerate the auto-generated directory; modify the code generator until the auto and manual directories are identical again; iterate by adding new fixes and features to the manual directory. More details are available in issue [#244](https://github.com/madgraph5/madgraph4gpu/issues/244), which described how the current epochX structure was achieved from the previous epoch1 and epoch2.
 
 The latest version of the code is in the epochX/cudacpp directory, which has the following contents:
 ```
-\ls -1F $MADGRAPH4GPU_HOME/epochX/cudacpp 
-  CODEGEN/
-  ee_mumu/
-  ee_mumu.auto/
-  gg_tt.auto/
-  gg_ttgg/
-  gg_ttgg.auto/
-  tput/
+  \ls -1F $MADGRAPH4GPU_HOME/epochX/cudacpp 
+CODEGEN/
+ee_mumu/
+ee_mumu.auto/
+gg_tt.auto/
+gg_ttgg/
+gg_ttgg.auto/
+tput/
 ```
 
 In particular:
@@ -70,11 +70,11 @@ In the "steady state", typically after a major pull request:
 
 To build and run the code you need
 - O/S installation using the tsc clocksource (baseline is CentOS8), see issue [#116](https://github.com/madgraph5/madgraph4gpu/issues/116) for details
-- C++ compiler and runtime libraries (baseline is gcc9): the CXX environment variable must be set
-- optionally, CUDA compiler and runtime libraries (baseline is nvcc 11.4): CUDA_HOME must be set (or nvcc must be in PATH); if CUDA_HOME points to an invalid path, a C++-only build is performed (using C++ random numbers instead of curand)
+- C++ compiler and runtime libraries (baseline is gcc10.2): the CXX environment variable must be set
+- optionally, CUDA compiler and runtime libraries (baseline is nvcc 11.1): CUDA_HOME must be set (or nvcc must be in PATH); if CUDA_HOME points to an invalid path, a C++-only build is performed (using C++ random numbers instead of curand)
 - optionally, set up ccache
 
-In addition (if you use the custom profiling scripts such as throughput12.sh):
+In addition (if you use the custom profiling scripts such as throughputX.sh):
 - optionally, set up the perf profiling tool
 - optionally, set up the Nvidia nsight profiling tools
 - optionally, set up python 3.8 or later
@@ -86,14 +86,14 @@ The following C++ compilers are supported
 - clang10 or later (see issue [#172](https://github.com/madgraph5/madgraph4gpu/issues/172))
 - icx 202110 or later (icc is no longer supported because it has no support for compiler vector extensions, see issue [#220](https://github.com/madgraph5/madgraph4gpu/issues/220))
 
-At CERN, the baseline configuration with gcc9 is set up using
+At CERN, the baseline configuration with gcc10.2 is set up using
 ```
-  . /cvmfs/sft.cern.ch/lcg/releases/gcc/9.2.0/x86_64-centos7/setup.sh
+  . /cvmfs/sft.cern.ch/lcg/releases/gcc/10.2.0-c44b3/x86_64-centos7/setup.sh
 ```
 The line above sets up all relevant runtime libraries and also sets the CXX environment variable:
 ```
   echo $CXX
-  /cvmfs/sft.cern.ch/lcg/releases/gcc/9.2.0-afc57/x86_64-centos7/bin/g++
+  /cvmfs/sft.cern.ch/lcg/releases/gcc/10.2.0-c44b3/x86_64-centos7/bin/g++
 ```
 
 ### CUDA
@@ -124,7 +124,7 @@ At CERN, you may use
 Go to the appropriate P1_Sigma subdirectory for the chosen epoch and process. The build is done here.
 ```
   cd $MADGRAPH4GPU_HOME
-  cd epoch1/cuda/ee_mumu/SubProcesses/P1_Sigma_sm_epem_mupmum
+  cd epochX/cudacpp/gg_ttgg/SubProcesses/P1_Sigma_sm_gg_ttxgg/
 ```
 
 The following make variables (which can be set also via environment variables) control how the build is performed 
@@ -148,7 +148,7 @@ For detailed performance comparisons, USEBUILDDIR=1 is recommended to allow simu
 
 The AVX settings refer to Intel CPUs, but the code builds and runs with C++ vectorizations on AMD CPUs too (see PR [#238](https://github.com/madgraph5/madgraph4gpu/pull/238)).
 
-Aggressive inlining is found to give almost a factor 4 speedup with no vectorization, and almost a factor 2 speedup with the best vectorization (see issue [#229](https://github.com/madgraph5/madgraph4gpu/issues/229)). This still neds to be better understood. In particular, note that AVX=none:sse4:avx2 throughputs are more or less in ratios 1:2:4 for double builds (as one would naively expect) when inlining is disabled, but not when inlining is enabled. 
+Aggressive inlining had been found to give large speedups for the eemumu process (almost x4 with no vectorization, and almost x2 with the best vectorization, see issue [#229](https://github.com/madgraph5/madgraph4gpu/issues/229)), for reasons that are not yet well understood. However, for the more complex and more relevant ggttgg process, it does not seem useful, and it is currently disabled by default.
 
 ## Running the standalone executable
 
@@ -156,10 +156,16 @@ Two standalone executables are presently built in parallel in each build:
 - the C++ executable `check.exe` (where the matrix element calculation is performed using vectorized C++ on the CPU)
 - the CUDA executable `gcheck.exe` (where the matrix element calculation is performed using CUDA on the GPU)
 
-Both executables accept the same command line arguments, which were actually designed for CUDA, but were kept also for C++. The baseline for performance tests is performed using the following arguments:
-- `gcheck.exe -p 2048 256 12`
-- `check.exe -p 2048 256 12`
-In the GPU application, this computes 6M matrix elements, using 2048 blocks per grid, 256 threads per block, over 12 iterations of a full grid. In the CPU application, this also computes 6M matrix elements, in a way that reproduces the random number generation mechanism of the CUDA application (same random number seeds and same mapping of the random number arrays to assign them to different matrix element calculations).
+Both executables accept the same command line arguments, which were actually designed for CUDA, but were kept also for C++. The baseline for performance tests for the ggttgg process is performed using the following arguments:
+- For GPU/CUDA tests:
+  - `gcheck.exe -p 2048 256 1`
+- FOR CPU/C++ tests:
+  - `check.exe -p 64 256 1`
+  - `gcheck.exe -p 64 256 1` (as a cross-check in GPU/CUDA)
+
+The first choice of parameters computes 524k matrix elements, using a GPU grid of 2048 blocks per grid and 256 threads per block, over a single iteration of a full grid. This essentially achieves the top throughput we have observed on a V100. Going to even larger grids does not gain any additional performance, except maybe for a few percent.
+
+The second choice of parameters only computes 16k events, in a single iteration. This is enough to test the C++ application while keeping the test relatively short to only a few seconds. Using the same choice of parameters on the GPU also computes 16k events, using a GPU grid of 64 blocks per grid and 256 threads per block. This achieves a throughput that is only marginally lower on a GPU, around 20% lower than that observed with the first choice of parameters. Using the same choice of parameters on the CPU and the GPU reproduces in C++ the random number generation mechanism of the CUDA application (same random number seeds and same mapping of the random number arrays to assign them to different matrix element calculations, using the same CURAND library), yielding exactly the same physics results in the end, which is quite useful for cross-checks of the validity of the two calculations.
 
 Note that the C++ executable includes OpenMP multithreading, but this is disabled by default (see PR [$84](https://github.com/madgraph5/madgraph4gpu/pull/84)). You may enable it by setting OMP_NUM_THREADS explicitly. However this implementation is presently found to be suboptimal and may soon be replaced by a custom MT implementation (see issue [#196](https://github.com/madgraph5/madgraph4gpu/issues/196). 
 
