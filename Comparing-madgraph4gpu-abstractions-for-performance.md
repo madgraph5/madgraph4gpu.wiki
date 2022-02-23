@@ -1,4 +1,6 @@
-The aim is to compare abstractions, e.g. alpaka, sycl, kokkos. In order to do this an understanding on the software and conditions is needed as well as an agreement on exactly what is measured. Here we try to explore that needs to be controlled and eventually document what is decided.
+The aim is to compare abstractions, e.g. alpaka, sycl, kokkos. In this wiki the focus is on performance metrics, although a comparison might include other considers, like time required or ease of porting.
+
+In order to prepare performance metrics an agreement on the software and conditions of tests is needed. Also agreement on exactly what is measured. Here we try to explore that needs to be controlled and eventually document what is decided.
 
 To start issues are considered:
 
