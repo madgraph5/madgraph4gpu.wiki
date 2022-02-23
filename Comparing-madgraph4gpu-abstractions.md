@@ -12,7 +12,7 @@ To establish the current facts here we collect information about the abstraction
 
 * Alpaka (which also uses the cupla porting layer)
 
-The alpaka-producing plugin is based on the CUDA Plugin from the epochX directory at the golden_epochX4 tag. It has been used with alpaka 0.8.0, cupla 0.3.0, gcc 10.2.0. The alpaka code produced is configured to target GPU using CUDA, and in this case uses CUDA for compilation. CUDA version 11.6 has been used so far.
+The alpaka-producing plugin is based on the CUDA Plugin from the epochX directory at the golden_epochX4 tag. It has been used with madgraph5 2.7.0-gpu revision 370. It uses alpaka 0.8.0, cupla 0.3.0, gcc 10.2.0. The alpaka code produced is configured to target GPU using CUDA, and in this case uses CUDA for compilation. CUDA version 11.6 has been used so far.
 
 Other notable changes: Where possible it was thought that defaults should be set so that CUDA isn't specificially required, unless the target is actually an Nvidia GPU, in which case CUDA is needed for the compilation. e.g. the default complex number class implementation is a custom one (rather that cucomplex or thrust). The default random generator is the _common_ one (which is host side only) rather than curandGenerateUniformDouble() etc., which can run on either host or device.
 
