@@ -44,7 +44,7 @@ The new epochX developments follow a different approach, where the Python code g
 
 The latest version of the code is in the epochX/cudacpp directory, which has the following contents:
 ```
-  \ls -1F $MADGRAPH4GPU_HOME/epochX/cudacpp 
+> \ls -1F $MADGRAPH4GPU_HOME/epochX/cudacpp 
 CODEGEN/
 ee_mumu/
 ee_mumu.auto/
@@ -65,6 +65,11 @@ In the "steady state", typically after a major pull request:
 - the auto generated code is that coming from the generator in the repository
 - the manual code is identical to the auto generated code
 - the throughput logs are those obtained with the latest auto and manual codes in the repository 
+
+Code generation itself is not described in detail in this twiki page. All *.auto directories have been created using the CODEGEN/generateAndCompare.sh script. Internally, the MG5aMC command that is used to build the standalone cuda/c++ code is
+```
+output standalone_cudacpp <directory>
+```
 
 ## Set the runtime environment for the build (compilers, ccache etc)
 
