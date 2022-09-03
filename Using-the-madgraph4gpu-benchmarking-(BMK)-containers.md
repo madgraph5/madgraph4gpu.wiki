@@ -24,9 +24,12 @@ A few preliminary results have been obtained using some simple scripts to run CP
 - run some CPU tests and produce json results: https://github.com/madgraph5/madgraph4gpu/blob/master/tools/benchmarking/driver.sh
 - produce some plots from the json results: https://github.com/madgraph5/madgraph4gpu/blob/master/tools/benchmarking/bmkplots.py
 
-Several png plots are available from two nodes
+Several json data files and png plots are available from two nodes
 - Haswell with nproc=32 and AVX2: https://github.com/madgraph5/madgraph4gpu/tree/master/tools/benchmarking/BMK-pmpe04
 - Silver with nproc=4 and AVX512 (one FMA unit only): https://github.com/madgraph5/madgraph4gpu/tree/master/tools/benchmarking/BMK-itscrd70
+
+This is an example of a json file that includes the results of one run with 4 processes/copies (`-c4`) on the Haswell. It includes the results of almost 100 different benchmarks (four different physics processes, double and float, five SIMD modes plus the best of them, with and without aggressive inlining). All scores represent throughputs in millions of matrix elements computed per second:
+- https://github.com/madgraph5/madgraph4gpu/blob/master/tools/benchmarking/BMK-itscrd70/sa-cpp-j004-t001-e001/mg5amc-madgraph4gpu-2022_summary.json
 
 Some example results for multi-core + SIMD:
 - https://github.com/madgraph5/madgraph4gpu/blob/master/tools/benchmarking/BMK-pmpe04/pmpe04-e001-all-sa-cpp-d-inl0.png : maximum throughput on pmpe04 is a factor ~64 higher than 1-core no-SIMD, in double precision - a factor x16 from the 16 physical cores (only reached by using HT), a factor x4 from AVX2 for doubles
