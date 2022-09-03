@@ -16,7 +16,7 @@ The containers are configurable. Using `-h` will print out a list of options. Th
 - For CPU tests, you may use `-c` to change the number of simultaneous copies that run on your node as separate (single threaded) processes. You should typically use `$(nproc)` copies to fill the CPU, and you can also try overcommitting the node.
 - For GPU tests, it is recommended that you use `-c1` to have a single copy running. The GPU is able to also share amongst different CPU processes, but the overhead reduces the overall throughput.
 
-# Scripts and results in madgraph4gpu
+## Scripts and results in madgraph4gpu
 
 A few preliminary results have been obtained using some simple scripts to run CPU tests and then analyse the results and produce some plots:
 - run some CPU tests and produce json results: https://github.com/madgraph5/madgraph4gpu/blob/master/tools/benchmarking/driver.sh
@@ -38,3 +38,13 @@ A comparison of absolute throughputs for four processes, using the best SIMD:
 
 Just for internal reference (NB for production use stick to `inl0`, do not use `inl1`!):
 - https://github.com/madgraph5/madgraph4gpu/blob/master/tools/benchmarking/BMK-pmpe04/pmpe04-e001-all-sa-cpp-d-inl.png : this shows that "aggressive inlining" in the C++ code seem to behave very well for the simplest eemumu process (which is why it was introduced and kept in the code), but this is counterproductive for the more complex ggtt* processes 
+
+## Recommendations
+
+Many options are configurable, here's a few recommendations:
+- for benchmarking different systems, the most complex ggttgg is recommended: but if you may collect results also for the other three processes, the results amy be useful later on...
+- for benchmarking different systems, double precision (double) is recommended: but if you may collect results also for single precision (float), the results amy be useful later on...
+- run separate tests for `--cpu` and `--gpu` : for CPU tests use nproc copies (this should be the default), unless you also want to produce scaling plots for different numbers of copies; for GPU tests use a single copy `-c1` as the standalone test completely saturates the GPU and there is no point in overcommitting it
+- the "number of events" configurables by `-e` is a multiplier over predefined numbers of events (hundreds of thousands!), but the default `-e1` runs tests that are too short and results are probably overestimated (especially for ggttg and ggtt): try to use `-e10` or even more... if you do a scan and check score stability, that may be useful 
+- run only "inl0" and forget about "inl1"
+ 
