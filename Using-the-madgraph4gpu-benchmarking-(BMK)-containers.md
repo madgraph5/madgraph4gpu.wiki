@@ -49,4 +49,10 @@ Many options are configurable, here's a few recommendations:
 - run separate tests for `--cpu` and `--gpu` : for CPU tests use nproc copies (this should be the default), unless you also want to produce scaling plots for different numbers of copies; for GPU tests use a single copy `-c1` as the standalone test completely saturates the GPU and there is no point in overcommitting it
 - the "number of events" configurables by `-e` is a multiplier over predefined numbers of events (hundreds of thousands!), but the default `-e1` runs tests that are too short and results are probably overestimated (especially for ggttg and ggtt): try to use `-e10` or even more... if you do a scan and check score stability, that may be useful 
 - run only "inl0" and forget about "inl1"
+
+Note: while the CPU benchmarks have been tested and some plots have been produced, the GPU benchmarks from the container have not been tested much. Note also that there is one hidden expert flag `-p` which makes it possible to change the number of blocks and threads in the GPU, and which can be used to produce GPU scalability plots. Some defaults are used, but the GPU throughput may be suboptimal at those points.
+
+Note also that more realistic benchmarks will eventually be based in the fully integrated "madevent" application rather than in the "standalone" application, but this will only come when further progress has been made on the madevent integration. The containers do include prebuilt gmadevent_cudaccp and cmadevent_cudacpp applications, but these are built with even more shaky defaults, and they are hidden in the container where they can only be retrieved by changing the entry point to bash.
+
+Finally note that alternative implementations of the MEs using kokkos, sycl and alpaka exist, but have not been built in these containers. This is principle doable in the future if needed.
  
