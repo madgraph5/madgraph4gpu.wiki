@@ -19,7 +19,7 @@ $ systemctl status actions.runner.madgraph5-madgraph4gpu.vGPU-Alma9-1
 ```
 
 # Go to the working directory of the runners:
-- Add yourself to the group CI on itscrd-vgpu*
+- Add yourself to the group `CI` on itscrd-vgpu*
 - Go to `cd /home/CI/runner[12]/_work`
 
 # How to create a GPU-capable Github Runner on Alma9
