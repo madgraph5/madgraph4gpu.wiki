@@ -18,8 +18,9 @@ $ systemctl status actions.runner.madgraph5-madgraph4gpu.vGPU-Alma9-1
      Active: active (running) since Fri 2023-02-17 14:41:18 CET; 37min ago
 ```
 
-## Go to the working directory of the runners:
-`cd /home/CI/runner[12]/`
+# Go to the working directory of the runners:
+- Add yourself to the group CI on itscrd-vgpu*
+- Go to `cd /home/CI/runner[12]/_work`
 
 # How to create a GPU-capable Github Runner on Alma9
 - [Download](https://github.com/madgraph5/madgraph4gpu/settings/actions/runners) actions runner from github
