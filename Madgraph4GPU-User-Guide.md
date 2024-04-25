@@ -1,4 +1,25 @@
-Last modification of this page: 25 Apr 2024
+Last modification: 25 Apr 2024
+
+***
+
+## TL;DR
+
+if you want to quickly try out the software in the repository you can generate 10k events for  ``p p > t t~ g`` a CPU with vector instructions with the following commands:
+
+
+```bash
+git clone --recurse-submodules https://github.com/madgraph5/madgraph4gpu.git
+cd madgraph4gpu/MG5aMC/mg5amcnlo
+cat << EOF >> pp_ttxg.mg5
+generate p p > t t~ g
+ouptut madgraph_simd
+launch
+EOF
+./bin/mg5_aMC pp_ttxg.mg5
+```
+
+***
+
 
 The instructions below shall provide the necessary information for users of the Madgraph4GPU repository to install the software, generate the source code for various physics processes and to run the event generation for those. 
 
