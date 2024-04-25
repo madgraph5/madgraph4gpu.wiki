@@ -9,12 +9,15 @@ if you want to quickly try out the software in the repository you can generate 1
 
 ```bash
 git clone --recurse-submodules https://github.com/madgraph5/madgraph4gpu.git
+
 cd madgraph4gpu/MG5aMC/mg5amcnlo
+
 cat << EOF >> pp_ttxg.mg5
 generate p p > t t~ g
 ouptut madgraph_simd
 launch
 EOF
+
 ./bin/mg5_aMC pp_ttxg.mg5
 ```
 
