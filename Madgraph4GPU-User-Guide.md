@@ -4,7 +4,7 @@ Last modification: 25 Apr 2024
 
 ## TL;DR
 
-if you want to quickly try out the software in the repository you can generate 10k events for  ``p p > t t~ g`` a CPU with vector instructions with the following commands:
+generate 10k events for  ``p p > t t~ g`` on a CPU with:
 
 
 ```bash
