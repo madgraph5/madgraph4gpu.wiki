@@ -34,7 +34,7 @@ If you run into any troubles with the guide below please contact stefan.roiser@c
 
 ## Environment to build the software
 
-We are building the software with various compiler versions. Below you find a table of compiler versions and operating systems which we have tested. For usage within the experiment workflows (especially LHC) we intend to align those. 
+We are building the software with various compiler versions and linux operating systems. Below you find a table of combinations which we have tested.
 
 ### CPU with vector instructions
 
@@ -88,8 +88,50 @@ Some further remarks:
 - We also provide or are working on a limited set of SUSY, HEFT and SMEFT processes. If you are interested in those please send us a mail
 - We are also working on next-to-leading-order processes. At this moment there is no code generation available though yet
 
+The files below can be launched by running ```./bin/mg5_aMC <filename>``` in the ```madgraph4gpu/MG5aMC/mg5amcnlo``` of the madgraph4gpu repository
+
 ### Generate code for "madevent" generation
 
+#### CPU
+
+A simple set of commands for running the event generation for the ```p p > t t~ g``` process on CPU:
+
+```bash
+generate p p > t t~ g
+output madevent_simd PROC_pp_ttx
+launch
+set cudacpp_backend CPP 
+set vector_size 32
+set nevents 250k
+set sde_strategy 1
+```
+
+Remarks:
+- The ```simd``` in ```output madevent_simd``` triggers the code generation for CPU architectures
+- ```set cudacpp_backend CPP``` specifies the specific architecture backend. At the moment only ```CPP``` is available. Internally the vector width available on the build machine will be used for compilation. 
+- ```set vector_size 32``` sets the level of parallel execution. The minimum value is ```4```, the recommendation is to use a number high enough to fill the CPU vector register with ```n``` _C++ double_ precision numbers. E.g. the vector width of AVX2 is 256 bit which will fit 4 64-bit double precision numbers. 
+  - Over committing those numbers is a good idea
+  - NB: madgraph4gpu also allows the calculation of matrix elements also in single (float) precision but tests have shown that the generated physics results are not accurate enough. We do not recommend to use this mode. 
+- ```set sde_strategy 1``` shall be used for the time being when generating code via madgraph4gpu (explanation !!)
+
+#### GPU
+
+Switching to GPU generation (e.g. on an NVidia GPU) the input file changes to:
+
+```bash
+output madevent_gpu PROC_pp_ttx
+launch
+set cudacpp_backend CUDA 
+set vector_size 8192
+set nevents 250k
+set sde_strategy 1
+```
+
+Notes:
+- For running efficiently on GPUs with double precision calculations you need "high end" GPUs e.g. NVidia A100. Other "consumer grade" GPUs will not provide sufficient double precision calculation power. 
+- Use ```output madevent_gpu``` for GPU processing
+- Use ```set cudacpp_backend CUDA``` for processing on any NVidia GPU. NB: the code already supports AMD GPUs, a special option for those will be added. 
+- ```set vector_size``` to a sufficiently large numbers. The number should be a multiple multiple of the number of cores and modulo 0 the number of streaming multiprocessors (SM) of the GPU (e.g. 128 SMs on an NVidia GA100)
 
 
 
