@@ -44,14 +44,14 @@ We are building the software with various compiler versions. Below you find a ta
 
 ### NVidia GPUs
 
-| OS | CPU compiler | NVidia version |  
+| OS | CPU compiler | NVidia GPU compiler |  
 | -- | -- | -- | 
 | Alma Linux 9.3 | gcc 13.1.1 | nvcc 12.4 | 
 
 
 ### AMD GPUs
 
-| OS | CPU compiler | AMD version |  
+| OS | CPU compiler | AMD GPU compiler |  
 | -- | -- | -- | 
 | | | | 
 
