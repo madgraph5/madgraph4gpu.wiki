@@ -5,7 +5,7 @@ Last modification: 25 Apr 2024
 
 ## TL;DR
 
-generate 10k events for  ``p p > t t~ g`` on a CPU with:
+generate 10k events for  ``p p > t t~ g`` on a CPU:
 
 
 ```bash
