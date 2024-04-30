@@ -90,7 +90,7 @@ Some further remarks:
 
 The files below can be launched by running ```./bin/mg5_aMC <filename>``` in the ```madgraph4gpu/MG5aMC/mg5amcnlo``` of the madgraph4gpu repository
 
-### Generate code for "madevent" generation
+### Generate code and launch madgraph4gpu in "madevent" mode
 
 #### CPU
 
@@ -106,7 +106,7 @@ set nevents 250k
 set sde_strategy 1
 ```
 
-Remarks:
+Notes:
 - The ```simd``` in ```output madevent_simd``` triggers the code generation for CPU architectures
 - ```set cudacpp_backend CPP``` specifies the specific architecture backend. At the moment only ```CPP``` is available. Internally the vector width available on the build machine will be used for compilation. 
 - ```set vector_size 32``` sets the level of parallel execution. The minimum value is ```4```, the recommendation is to use a number high enough to fill the CPU vector register with ```n``` _C++ double_ precision numbers. E.g. the vector width of AVX2 is 256 bit which will fit 4 64-bit double precision numbers. 
@@ -132,6 +132,14 @@ Notes:
 - Use ```output madevent_gpu``` for GPU processing
 - Use ```set cudacpp_backend CUDA``` for processing on any NVidia GPU. NB: the code already supports AMD GPUs, a special option for those will be added. 
 - ```set vector_size``` to a sufficiently large numbers. The number should be a multiple multiple of the number of cores and modulo 0 the number of streaming multiprocessors (SM) of the GPU (e.g. 128 SMs on an NVidia GA100)
+
+
+### Generate code and launch madgraph4gpu in "standalone" mode
+
+#### CPU
+
+
+#### GPU
 
 
 
