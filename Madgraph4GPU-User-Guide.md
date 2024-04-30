@@ -84,3 +84,14 @@ git checkout gpucpp
 
 ## Generating code for a physics process and run the event generation
 
+### General remarks
+
+The project aims to stay as close as possible to the original syntax of mg5amcnlo when it comes to generating physics processes. We have augmented the syntax where necessary e.g. to steer the generation of code for a certain hardware platform or the level of parallelisation for the event generation. 
+
+From a functionality point of view two modes for the code generation can be distinguished
+
+- "madevent" mode which allows the full fledged generation of events which can be generated together with the mg5amcnlo package which provides pieces such as the random number generation, phase space sampling, phase space integration and I/O. 
+- "standalone" mode provides a reduced functionality and shall be done when e.g. used in connection with another event generator where the matrix element calculations are used as a "plugin"
+
+
+
