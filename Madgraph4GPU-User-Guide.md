@@ -25,21 +25,11 @@ EOF
 ***
 *** 
 
-The instructions below shall provide the necessary information for users of the Madgraph4GPU repository to install the software, generate the source code for various physics processes and to run the event generation for those. 
+The instructions below shall provide the necessary information for users of the madgraph4gpu repository to install the software, generate the source code for various physics processes and to run the event generation for those. 
 
-We have agreed with the upstream Madgraph team to provide Madgraph4GPU as a "plugin" to the project. The instructions below provide you the current way of retrieving and building the software. It is expected that the way of retrieving the software will change, the usage of it though shall be less impacted by the future evolution of this software. 
+We have agreed with the upstream mg5amcnlo team to provide madgraph4gpu as a "plugin" to the project. The instructions below provide you the current way of retrieving and building the software. It is expected that the way of retrieving the software will change, the usage of it though shall be less impacted by the future evolution of this software. 
 
 If you run into any troubles with the guide below please contact stefan.roiser@cern.ch
-
-## Nomenclature
-
-| | | 
-| --- | --- |
-| madgraph4gpu | The project to speed up the Madgraph5_aMC@NLO event generator package by offloading parts of the upstream project to compute accelerators |
-| mg5amcnlo    | The upstream Madgraph5_aMC@NLO event generator package, as provided in  | 
-
-## General remarks about the repository
-
 
 
 ## Environment to build the software
@@ -50,13 +40,13 @@ We are building the software with various compiler versions. Below you find a ta
 
 | OS | Compiler | 
 | -- | -- | 
-| | |
+| Alma Linux 9.3 | gcc 13.1.1 |
 
 ### NVidia GPUs
 
 | OS | CPU compiler | NVidia version |  
 | -- | -- | -- | 
-| | | | 
+| Alma Linux 9.3 | gcc 13.1.1 | nvcc 12.4 | 
 
 
 ### AMD GPUs
@@ -92,6 +82,15 @@ From a functionality point of view two modes for the code generation can be dist
 
 - "madevent" mode which allows the full fledged generation of events which can be generated together with the mg5amcnlo package which provides pieces such as the random number generation, phase space sampling, phase space integration and I/O. 
 - "standalone" mode provides a reduced functionality and shall be done when e.g. used in connection with another event generator where the matrix element calculations are used as a "plugin"
+
+
+
+## Nomenclature
+
+| | | 
+| --- | --- |
+| madgraph4gpu | The project to speed up the Madgraph5_aMC@NLO event generator package by offloading parts of the upstream project to compute accelerators |
+| mg5amcnlo    | The upstream Madgraph5_aMC@NLO event generator package, as provided in  | 
 
 
 
