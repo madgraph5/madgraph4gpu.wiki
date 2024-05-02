@@ -1,5 +1,3 @@
-# Madgraph4GPU User Guide
-
 Last modification: 2 May 2024
 
   * [TL;DR](#tl-dr)
