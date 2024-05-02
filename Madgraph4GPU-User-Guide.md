@@ -15,8 +15,6 @@ Last modification: 2 May 2024
       - [CPU](#cpu)
       - [GPU](#gpu)
     + [Generate code and launch _madgraph4gpu_ in **standalone** mode](#generate-code-and-launch--madgraph4gpu--in---standalone---mode)
-      - [CPU](#cpu-1)
-      - [GPU](#gpu-1)
   * [Nomenclature](#nomenclature)
 
 
