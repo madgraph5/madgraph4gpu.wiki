@@ -27,7 +27,7 @@ cd madgraph4gpu/MG5aMC/mg5amcnlo
 
 cat << EOF >> pp_ttxg.mg5
 generate p p > t t~ g
-ouptut madgraph_simd
+output madgraph_simd
 launch
 EOF
 
