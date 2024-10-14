@@ -1,4 +1,4 @@
-# Working with cudacpp v1.0.0 (October 2024)
+# Working with cudacpp v1.00.00 (October 2024)
 
 This page provides an update on using the cudacpp (GPU/SIMD) plugin of MG5AMC at the time of its release at the beginning of October 2024.
 
