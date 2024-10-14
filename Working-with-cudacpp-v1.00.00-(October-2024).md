@@ -4,7 +4,7 @@ This page provides an update on using the cudacpp (GPU/SIMD) plugin of MG5AMC at
 
 This is based on the updates and releases of the following projects:
 - mg5amcnlo version [v3.6.0](https://github.com/mg5amcnlo/mg5amcnlo/releases/tag/v3.6.0)
-- cudacpp version [v1.0.0](https://github.com/madgraph5/madgraph4gpu/releases/tag/cudacpp_for3.6.0_v1.00.00)
+- cudacpp version [v1.00.00](https://github.com/madgraph5/madgraph4gpu/releases/tag/cudacpp_for3.6.0_v1.00.00)
 - HEPToolsInstaller v168 based on commit [5a5349077](https://github.com/mg5amcnlo/HEPToolsInstallers/commit/5a5349077011c130cee62c4d11feb4b0409f7e35)
 
 There are two different modes, described below, to install and use the cudacpp plugin:
